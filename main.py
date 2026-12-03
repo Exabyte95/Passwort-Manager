@@ -1,4 +1,7 @@
-x = {}
+import sqlite3 as sql
+connect = sql.connect("passwoerter.db")
+cursor = connect.cursor()
+cursor.execute("CREATE TABLE passwoerter(Konto, Passwort)")
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
@@ -6,7 +9,7 @@ while True:
         case "Passwort hinzufügen":
             key = input("Zu welchem Konto möchtest du ein Passwort speichern?")
             value = input(f"Wie soll das Passwort für {key} sein?")
-            x[key] = value
+            cursor.execute
         case "Passwort löschen":
             key = input("Für welches Konto möchtest du dein Passwort löschen?")
             if key in x:
