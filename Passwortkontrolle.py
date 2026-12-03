@@ -1,2 +1,0 @@
-def Passwortkontrolle(value):
-    pass
