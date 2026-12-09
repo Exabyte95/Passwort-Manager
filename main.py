@@ -1,4 +1,23 @@
 import sqlite3 as sql
+import os
+import base64
+import functions
+from cryptography.fernet import Fernet
+from argon2.low_level import hash_secret_raw, Type
+
+while True:
+    if "master_passwort" not in globals():
+        master_passwort = input("Erstellen sie ihr Master-Passwort! \n"
+                                "Das Passwort wird nicht mehr verändert werden können! \n"
+                                "Wenn sie es vergessen, funktioniert das Programm nicht mehr! \n"
+                                "Um die Sicherheit zu gewähren muss das Passwort 16 Zeichen lang sein, Kleinbuchstaben, Großbuchstabe, Zahlen und Sonderzeichen enthalten! \n"
+                                "Wenn dies nicht der Fall ist, wird das Passwort nicht akzeptiert! \n"
+                                )
+    else:
+        break
+    if functions.passwortkontrolle(master_passwort) is True:
+        break
+
 connect = sql.connect("passwoerter.db")
 cursor = connect.cursor()
 cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)")
