@@ -13,9 +13,12 @@ while True:
                                 "Um die Sicherheit zu gewähren muss das Passwort 16 Zeichen lang sein, Kleinbuchstaben, Großbuchstabe, Zahlen und Sonderzeichen enthalten! \n"
                                 "Wenn dies nicht der Fall ist, wird das Passwort nicht akzeptiert! \n"
                                 )
+        if functions.passwortkontrolle(master_passwort) == True:
+                break
+        else:
+            del master_passwort
+            continue
     else:
-        break
-    if functions.passwortkontrolle(master_passwort) is True:
         break
 
 connect = sql.connect("passwoerter.db")
