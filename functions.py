@@ -1,3 +1,4 @@
+# Importieren der Bibliotheken und Module
 import string
 import sqlite3 as sql
 import os
@@ -7,18 +8,18 @@ from cryptography.fernet import Fernet
 from argon2.low_level import hash_secret_raw, Type
 
 def passwortkontrolle(Passwort):
-    if not len(Passwort) >= 16:
+    if not len(Passwort) >= 16: # Passwort muss mindestens 16 Zeilen lang sein
         return False
-    if not any(char.islower() for char in Passwort):
+    if not any(char.islower() for char in Passwort): # Passwort muss mindestens ein Kleinbuchstaben enthalten
         return False
-    if not any(char.isupper() for char in Passwort):
+    if not any(char.isupper() for char in Passwort): # Passwort muss mindestens ein Großbuchstaben enthalten
         return False
-    if not any(char.isdigit() for char in Passwort):
+    if not any(char.isdigit() for char in Passwort): # Passwort muss mindestens eine Zahl enthalten
         return False
-    if not any(char in string.punctuation for char in Passwort):
+    if not any(char in string.punctuation for char in Passwort): # Passwort muss mindestens ein Sonderzeichen enthalten
         return False
     else:
-        return True
+        return True # Passwort hat alles enthalten
 
 def masterpasswort_zu_datakey(passwort, salt, time_cost=3, memory_cost=65536, parallelism=4):
     raw = hash_secret_raw(

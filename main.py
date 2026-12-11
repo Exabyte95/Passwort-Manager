@@ -1,3 +1,4 @@
+# Importieren der Bibliotheken und Module
 import sqlite3 as sql
 import os
 import base64
