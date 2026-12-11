@@ -6,7 +6,7 @@ cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)") # Tabe
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
-    match y:
+    match y: # Die Variable "y" wird zu den verschiedenen Aktionen zugeordnet, jenachdem was "y" ist.
         case "Passwort hinzufügen":
             key = input("Zu welchem Konto möchtest du ein Passwort speichern?")
             value = input(f"Wie soll das Passwort für {key} sein?")
@@ -40,6 +40,6 @@ while True:
             connect.commit()
         case "beenden":
             print("Bis zum nächsten mal!")
-            break
+            break # Die Schleife wird durchbrochen und das Programm somit beendet.
         case _:
             print("Das habe ich nicht verstanden.")
