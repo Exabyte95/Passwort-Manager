@@ -1,7 +1,8 @@
-import sqlite3 as sql
-connect = sql.connect("passwoerter.db")
+import sqlite3 as sql # Importieren der benötigten Bibliothek
+
+connect = sql.connect("passwoerter.db") # Datenbank einbinden
 cursor = connect.cursor()
-cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)")
+cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)") # Tabelle in Datenbank erstellen mit Spalten: Konto und Passwort
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
@@ -12,15 +13,15 @@ while True:
             cursor.execute(
                   "INSERT INTO passwoerter (Konto, Passwort) VALUES (?, ?)",
                   (key, value)
-            )
-            connect.commit()
+            ) # Konto {key} und Passwort {Value} werden in Spalten Konto und Passwort in der Datenbank eingetragen
+            connect.commit() # Speichert Veränderungen in der Datenbank und muss nach jeder Veränderung ausgeführt werden
         case "Passwort löschen":
             key = input("Für welches Konto möchtest du dein Passwort löschen?")
             cursor.execute(
                 "DELETE FROM passwoerter WHERE Konto = ?",
                 (key,)
-            )
-            if cursor.rowcount > 0:
+            ) # Das Konto {key} wird aus der Datenbak zusammen mit Passwort gelöscht
+            if cursor.rowcount > 0: # Wird geprüft ob etwas gelöscht wurde
                 print(f"Das Konto {key} mit Passwort erfolgreich gelöscht.")
             else:
                 print("Dieses Konto existiert nicht in der Datenbank.")
@@ -30,10 +31,10 @@ while True:
             cursor.execute(
                 "SELECT Passwort FROM passwoerter WHERE KONTO = ?",
                 (key,)
-            )
-            result = cursor.fetchone()
-            if result is not None:
-                print(f"Passwort von {key}:", result[0])
+            ) # Das Passwort zu Konto {key} wird ausgewählt
+            result = cursor.fetchone() # Das ausgewählte Passwort wird in {result} gespeichert
+            if result is not None: # Wird geprüft, ob das Konto mit Passwort vorhanden ist
+                print(f"Passwort von {key}:", result[0]) # "result[0]"" weil {result} ein Tupel ist und das erste, auch einzige Element übergeben werden soll
             else:
                  print("Dieses Konto existiert nicht in der Datenbank.")
             connect.commit()
