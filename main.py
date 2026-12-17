@@ -22,6 +22,8 @@ while True:
     else:
         break
 
+functions.einrichten(master_passwort)
+
 connect = sql.connect("passwoerter.db")
 cursor = connect.cursor()
 cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)")

@@ -4,7 +4,7 @@ import sqlite3 as sql
 import os
 import base64
 import functions
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from argon2.low_level import hash_secret_raw, Type
 
 def passwortkontrolle(Passwort):
@@ -34,4 +34,29 @@ def masterpasswort_zu_datakey(passwort, salt, time_cost=3, memory_cost=65536, pa
     return base64.urlsafe_b64encode(raw)
 
 def schluessel_speichern(data_key, passwort, datei="schluessel.bin"):
-    pass
+    salt = os.urandom(16)
+    verpackt = Fernet(masterpasswort_zu_datakey(passwort, salt)).encrypt(data_key)
+    tmp = datei + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(salt + verpackt)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, datei)
+
+def schluessel_laden(passwort, datei="schluessel.bin"):
+    with open(datei, "rb") as f:
+        blob = f.read
+    salt, verpackt = blob[:16], blob[16:]
+    try:
+        return Fernet(masterpasswort_zu_datakey(passwort, salt)). decrypt(verpackt)
+    except InvalidToken:
+        raise ValueError("Falsches Master-Passwort oder Schlüsseldatei beschädigt.")
+
+def einrichten(passwort, datei="schluessel.bin"):
+    if os.path.exists(datei):
+        raise FileExistsError(f"{datei} existiert bereits und wird nicht überschrieben")
+    schluessel_speichern(Fernet.generate_key(), passwort, datei)
+
+def cipher_laden(passwort, datei="schluessel.bin"):
+    return Fernet(schluessel_laden(passwort, datei))
