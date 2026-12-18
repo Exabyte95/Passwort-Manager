@@ -26,7 +26,9 @@ functions.einrichten(master_passwort)
 
 connect = sql.connect("passwoerter.db")
 cursor = connect.cursor()
-cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto, Passwort)")
+cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(id INTEGER PRIMARY KEY AUTOINCREMENT, Konto TEXT, Passwort BLOB)")
+
+cipher = functions.cipher.laden(master_passwort)
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
@@ -34,11 +36,8 @@ while True:
         case "Passwort hinzufügen":
             key = input("Zu welchem Konto möchtest du ein Passwort speichern?")
             value = input(f"Wie soll das Passwort für {key} sein?")
-            cursor.execute(
-                  "INSERT INTO passwoerter (Konto, Passwort) VALUES (?, ?)",
-                  (key, value)
-            )
-            connect.commit()
+            functions.konto_mit_passwort_hinzufügen(cursor, cipher, key, value)
+            
         case "Passwort löschen":
             key = input("Für welches Konto möchtest du dein Passwort löschen?")
             cursor.execute(

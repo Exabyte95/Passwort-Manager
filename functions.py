@@ -60,3 +60,11 @@ def einrichten(passwort, datei="schluessel.bin"):
 
 def cipher_laden(passwort, datei="schluessel.bin"):
     return Fernet(schluessel_laden(passwort, datei))
+
+def konto_mit_passwort_hinzufügen(cursor, cipher, konto, klartext_passwort):
+    token = cipher.encrypt(klartext_passwort.encode("utf-8"))
+    cursor.execute("INSERT INTO passwoerter (Konto, Passwort) VALUES (?, ?)",
+                   (konto, token))
+    cursor.commit()
+def konto_mit_passwort_anzeigen(cursor, cipher):
+    pass
