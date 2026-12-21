@@ -49,7 +49,8 @@ def schluessel_laden(passwort, datei="schluessel.bin"):
     try:
         return Fernet(masterpasswort_zu_datakey(passwort, salt)).decrypt(verpackt)
     except InvalidToken:
-        raise ValueError("Falsches Master-Passwort oder Schlüsseldatei beschädigt.")
+        print("Falsches Master-Passwort oder Schlüsseldatei beschädigt.")
+        exit()
 
 def einrichten(passwort, datei="schluessel.bin"):
     if os.path.exists(datei):

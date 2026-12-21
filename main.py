@@ -15,20 +15,20 @@ while True:
                                 "Wenn dies nicht der Fall ist, wird das Passwort nicht akzeptiert! \n"
                                 )
         if functions.passwortkontrolle(master_passwort) == True:
+                functions.einrichten(master_passwort)
                 break
         else:
             del master_passwort
             continue
     else:
+        master_passwort = input("Bitte geben sie ihr Master-Passwort ein, um die Datenbank zu entsperren! \n")
         break
-
-functions.einrichten(master_passwort)
 
 connect = sql.connect("passwoerter.db")
 cursor = connect.cursor()
 cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto TEXT, Passwort BLOB)")
 
-cipher = functions.cipher_laden(input("Bitte geben sie ihr Master-Passwort ein, um die Datenbank zu entsperren! \n"))
+cipher = functions.cipher_laden(master_passwort)
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
