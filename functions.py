@@ -1,14 +1,12 @@
 # Importieren der Bibliotheken und Module
 import string
-import sqlite3 as sql
 import os
 import base64
-import functions
 from cryptography.fernet import Fernet, InvalidToken
 from argon2.low_level import hash_secret_raw, Type
 
 def passwortkontrolle(Passwort):
-    if not len(Passwort) >= 16: # Passwort muss mindestens 16 Zeilen lang sein
+    if not len(Passwort) >= 16: # Passwort muss mindestens 16 Zeichen lang sein
         return False
     if not any(char.islower() for char in Passwort): # Passwort muss mindestens ein Kleinbuchstaben enthalten
         return False
@@ -46,10 +44,10 @@ def schluessel_speichern(data_key, passwort, datei="schluessel.bin"):
 
 def schluessel_laden(passwort, datei="schluessel.bin"):
     with open(datei, "rb") as f:
-        blob = f.read
+        blob = f.read()
     salt, verpackt = blob[:16], blob[16:]
     try:
-        return Fernet(masterpasswort_zu_datakey(passwort, salt)). decrypt(verpackt)
+        return Fernet(masterpasswort_zu_datakey(passwort, salt)).decrypt(verpackt)
     except InvalidToken:
         raise ValueError("Falsches Master-Passwort oder Schlüsseldatei beschädigt.")
 
@@ -61,10 +59,19 @@ def einrichten(passwort, datei="schluessel.bin"):
 def cipher_laden(passwort, datei="schluessel.bin"):
     return Fernet(schluessel_laden(passwort, datei))
 
-def konto_mit_passwort_hinzufügen(cursor, cipher, konto, klartext_passwort):
+def konto_mit_passwort_hinzufügen(connect, cursor, cipher, konto, klartext_passwort):
     token = cipher.encrypt(klartext_passwort.encode("utf-8"))
     cursor.execute("INSERT INTO passwoerter (Konto, Passwort) VALUES (?, ?)",
                    (konto, token))
-    cursor.commit()
-def konto_mit_passwort_anzeigen(cursor, cipher):
-    pass
+    connect.commit()
+def konto_mit_passwort_anzeigen(connect, cursor, cipher, konto):
+    zeile = cursor.execute(
+                    "SELECT Passwort FROM passwoerter WHERE KONTO = ?",
+                    (konto,)
+                ).fetchone()
+    if zeile is not None:
+        print(f"Passwort von {konto}: " , cipher.decrypt(zeile[0]).decode("utf-8"))
+    else:
+        print("Dieses Konto existiert nicht in der Datenbank.")
+    connect.commit()
+    

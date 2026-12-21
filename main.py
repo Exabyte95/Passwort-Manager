@@ -7,7 +7,7 @@ from cryptography.fernet import Fernet
 from argon2.low_level import hash_secret_raw, Type
 
 while True:
-    if "master_passwort" not in globals():
+    if not os.path.exists("schluessel.bin"):
         master_passwort = input("Erstellen sie ihr Master-Passwort! \n"
                                 "Das Passwort wird nicht mehr verändert werden können! \n"
                                 "Wenn sie es vergessen, funktioniert das Programm nicht mehr! \n"
@@ -26,9 +26,9 @@ functions.einrichten(master_passwort)
 
 connect = sql.connect("passwoerter.db")
 cursor = connect.cursor()
-cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(id INTEGER PRIMARY KEY AUTOINCREMENT, Konto TEXT, Passwort BLOB)")
+cursor.execute("CREATE TABLE IF NOT EXISTS passwoerter(Konto TEXT, Passwort BLOB)")
 
-cipher = functions.cipher.laden(master_passwort)
+cipher = functions.cipher_laden(input("Bitte geben sie ihr Master-Passwort ein, um die Datenbank zu entsperren! \n"))
 
 while True:
     y = input("Was möchtest du tun? Passwort hinzufügen, Passwort löschen, Passwort anzeigen, beenden?")
@@ -36,7 +36,7 @@ while True:
         case "Passwort hinzufügen":
             key = input("Zu welchem Konto möchtest du ein Passwort speichern?")
             value = input(f"Wie soll das Passwort für {key} sein?")
-            functions.konto_mit_passwort_hinzufügen(cursor, cipher, key, value)
+            functions.konto_mit_passwort_hinzufügen(connect, cursor, cipher, key, value)
             
         case "Passwort löschen":
             key = input("Für welches Konto möchtest du dein Passwort löschen?")
@@ -51,16 +51,7 @@ while True:
             connect.commit()
         case "Passwort anzeigen":
             key = input("Zu welchem Konto möchtest du dein Passwort sehen?")
-            cursor.execute(
-                "SELECT Passwort FROM passwoerter WHERE KONTO = ?",
-                (key,)
-            )
-            result = cursor.fetchone()
-            if result is not None:
-                print(f"Passwort von {key}:", result[0])
-            else:
-                 print("Dieses Konto existiert nicht in der Datenbank.")
-            connect.commit()
+            functions.konto_mit_passwort_anzeigen(connect, cursor, cipher, key)
         case "beenden":
             print("Bis zum nächsten mal!")
             break
